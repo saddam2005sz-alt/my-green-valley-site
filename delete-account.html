@@ -10,7 +10,6 @@ button{width:100%;padding:15px;border:0;border-radius:14px;background:#c0392b;co
 <h1>🌱 حذف حساب<br>Loam &amp; Lullaby</h1>
 <p>إذا رغبت في حذف حسابك وبياناتك دون إعادة تنزيل اللعبة، يرجى تعبئة النموذج التالي. سنتحقق من الحساب ثم نحذف بيانات الحساب والملف الشخصي والحفظ السحابي. سيتم حذف الحساب خلال 7 أيام عمل من استلام الطلب والتحقق منه. قد تبقى رسائل محادثة سابقة لمدة تصل إلى 90 يوماً دون ربطها بحسابك لأغراض السلامة، ثم تُحذف.</p>
 <label>البريد الإلكتروني للحساب</label><input id="email" type="email" placeholder="name@example.com">
-<label>كود الصديق (اختياري)</label><input id="code" placeholder="SX1234567">
 <button id="btn">طلب حذف الحساب</button><p id="msg"></p>
 <hr><div class="en"><h2>Delete your Loam &amp; Lullaby account</h2>
 <p>Use this form to request deletion of your account and data without reinstalling the game. We verify the account, then delete account, profile, and cloud-save data. Your account will be deleted within 7 business days of receiving and verifying the request. Past chat messages may remain unlinked for up to 90 days for safety purposes, then they are deleted.</p></div>
@@ -19,7 +18,7 @@ button{width:100%;padding:15px;border:0;border-radius:14px;background:#c0392b;co
 const KEY="sb_publishable_qmU3BRFNDijHsQbkvRLfKQ_T3nY8odL";
 document.getElementById("btn").onclick=async()=>{
  const email=document.getElementById("email").value.trim();
- const code=document.getElementById("code").value.trim().toUpperCase()||null;
+ const code=null;
  const msg=document.getElementById("msg");
  if(!email.includes("@")){msg.textContent="يرجى إدخال بريد إلكتروني صحيح.";return;}
  msg.textContent="جارٍ الإرسال...";
