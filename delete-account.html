@@ -8,12 +8,12 @@ h1{color:#ffd97a}input{width:100%;box-sizing:border-box;padding:14px;border-radi
 button{width:100%;padding:15px;border:0;border-radius:14px;background:#c0392b;color:#fff;font-size:18px;cursor:pointer}
 .en{direction:ltr;text-align:left}small{opacity:.85}</style></head><body><div class="card">
 <h1>🌱 حذف حساب Loam &amp; Lullaby</h1>
-<p>إذا بدك تحذف حسابك وبياناتك بدون ما تنزّل اللعبة، عبّي النموذج. بنتحقق من الحساب وبنحذف بيانات الحساب والملف الشخصي والحفظ السحابي. رسائل محادثة سابقة ممكن تبقى لفترة محدودة دون ربطها بحسابك لأغراض السلامة.</p>
+<p>إذا رغبت في حذف حسابك وبياناتك دون إعادة تنزيل اللعبة، يرجى تعبئة النموذج التالي. سنتحقق من الحساب ثم نحذف بيانات الحساب والملف الشخصي والحفظ السحابي. سيتم حذف الحساب خلال 7 أيام عمل من استلام الطلب والتحقق منه. قد تبقى رسائل محادثة سابقة لفترة محدودة دون ربطها بحسابك لأغراض السلامة.</p>
 <label>البريد الإلكتروني للحساب</label><input id="email" type="email" placeholder="name@example.com">
 <label>كود الصديق (اختياري)</label><input id="code" placeholder="SX1234567">
 <button id="btn">طلب حذف الحساب</button><p id="msg"></p>
 <hr><div class="en"><h2>Delete your Loam &amp; Lullaby account</h2>
-<p>Use this form to request deletion of your account and data without reinstalling the game. We verify the account, then delete account, profile, and cloud-save data. Past chat messages may remain unlinked for a limited time for safety.</p></div>
+<p>Use this form to request deletion of your account and data without reinstalling the game. We verify the account, then delete account, profile, and cloud-save data. Your account will be deleted within 7 business days of receiving and verifying the request. Past chat messages may remain unlinked for a limited time for safety.</p></div>
 <small><a style="color:#ffd97a" href="privacy.html">سياسة الخصوصية / Privacy Policy</a></small>
 </div><script>
 const KEY="sb_publishable_qmU3BRFNDijHsQbkvRLfKQ_T3nY8odL";
@@ -21,13 +21,13 @@ document.getElementById("btn").onclick=async()=>{
  const email=document.getElementById("email").value.trim();
  const code=document.getElementById("code").value.trim().toUpperCase()||null;
  const msg=document.getElementById("msg");
- if(!email.includes("@")){msg.textContent="دخّل بريد صحيح.";return;}
+ if(!email.includes("@")){msg.textContent="يرجى إدخال بريد إلكتروني صحيح.";return;}
  msg.textContent="جارٍ الإرسال...";
  try{
   const r=await fetch("https://xzpjiqxalnfwetpynien.supabase.co/rest/v1/deletion_requests",{method:"POST",
    headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
    body:JSON.stringify({email:email,friend_code:code})});
-  msg.textContent=r.ok?"وصل طلب الحذف. بنتحقق وبنحذف حسابك وبياناتك.":"فشل الإرسال، جرّب مرة تانية.";
- }catch(e){msg.textContent="فشل الإرسال، جرّب مرة تانية.";}
+  msg.textContent=r.ok?"تم استلام طلب الحذف. سنتحقق من الحساب ثم نحذف حسابك وبياناتك.":"فشل الإرسال، يرجى المحاولة مرة أخرى.";
+ }catch(e){msg.textContent="فشل الإرسال، يرجى المحاولة مرة أخرى.";}
 };
 </script></body></html>
