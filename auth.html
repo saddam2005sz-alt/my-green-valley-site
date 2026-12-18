@@ -15,7 +15,7 @@ h1{font-size:22px} p{font-size:17px;line-height:1.7}
 <h1 id="title">جارٍ إتمام تسجيل الدخول...</h1>
 <p id="msg">لحظة وحدة.</p>
 </div>
-<script>
+<script>const AR=(navigator.language||'ar').toLowerCase().startsWith('ar');if(!AR){document.documentElement.lang='en';document.documentElement.dir='ltr';}
 const SUPABASE_URL="https://xzpjiqxalnfwetpynien.supabase.co";
 const ANON_KEY="sb_publishable_qmU3BRFNDijHsQbkvRLfKQ_T3nY8odL";
 const params=new URLSearchParams(location.search);
@@ -26,17 +26,17 @@ if(!state)state="direct"+Date.now()+"abcdefghij";
 const err=params.get("error_description")||hash.get("error_description");
 const title=document.getElementById("title"),msg=document.getElementById("msg");
 async function run(){
- if(err){title.textContent="ما تم تسجيل الدخول";msg.textContent=err;return;}
- if(!code){title.textContent="ما تم تسجيل الدخول";msg.textContent="ارجع للعبة وجرّب مرة تانية.";return;}
+ if(err){title.textContent="لم يكتمل تسجيل الدخول";msg.textContent=err;return;}
+ if(!code){title.textContent=AR?"لم يكتمل تسجيل الدخول":"Sign-in did not complete";msg.textContent=AR?"يرجى العودة إلى اللعبة والمحاولة مرة أخرى.":"Please return to the game and try again.";return;}
  try{
   const r=await fetch(SUPABASE_URL+"/rest/v1/oauth_handoff",{
    method:"POST",
    headers:{"apikey":ANON_KEY,"Authorization":"Bearer "+ANON_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
    body:JSON.stringify({state:state,code:code})
   });
-  if(r.ok){title.textContent="✅ تم تسجيل الدخول";msg.textContent="ارجع للعبة، رح تدخل لحالك.";}
-  else{title.textContent="صار خطأ";msg.textContent="ارجع للعبة وجرّب مرة تانية.";}
- }catch(e){title.textContent="صار خطأ";msg.textContent="تأكد من النت وارجع للعبة وجرّب مرة تانية.";}
+  if(r.ok){title.textContent=AR?"✅ تم تسجيل الدخول":"✅ Signed in";msg.textContent=AR?"يرجى العودة إلى اللعبة، وسيتم تسجيل دخولك تلقائياً.":"Please return to the game. You will be signed in automatically.";}
+  else{title.textContent=AR?"حدث خطأ":"An error occurred";msg.textContent=AR?"يرجى العودة إلى اللعبة والمحاولة مرة أخرى.":"Please return to the game and try again.";}
+ }catch(e){title.textContent="حدث خطأ";msg.textContent="تأكد من النت ويرجى العودة إلى اللعبة والمحاولة مرة أخرى.";}
 }
 run();
 </script>
