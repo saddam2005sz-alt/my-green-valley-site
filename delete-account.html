@@ -9,24 +9,46 @@ button{width:100%;padding:15px;border:0;border-radius:14px;background:#c0392b;co
 .en{direction:ltr;text-align:left}small{opacity:.85}</style></head><body><div class="card">
 <h1>🌱 حذف حساب<br>Loam &amp; Lullaby</h1>
 <p>إذا رغبت في حذف حسابك وبياناتك دون إعادة تنزيل اللعبة، يرجى تعبئة النموذج التالي. سنتحقق من الحساب ثم نحذف بيانات الحساب والملف الشخصي والحفظ السحابي. سيتم حذف الحساب خلال 7 أيام عمل من استلام الطلب والتحقق منه. قد تبقى رسائل محادثة سابقة لمدة تصل إلى 90 يوماً دون ربطها بحسابك لأغراض السلامة، ثم تُحذف.</p>
-<label>البريد الإلكتروني للحساب</label><input id="email" type="email" placeholder="name@example.com">
-<button id="btn">طلب حذف الحساب</button><p id="msg"></p>
+<button id="google" style="background:#fff;color:#222;border:2px solid #ddd">تسجيل الدخول بجوجل للتحقق والحذف</button>
+<p id="msg"></p>
 <hr><div class="en"><h2>Delete your Loam &amp; Lullaby account</h2>
 <p>Use this form to request deletion of your account and data without reinstalling the game. We verify the account, then delete account, profile, and cloud-save data. Your account will be deleted within 7 business days of receiving and verifying the request. Past chat messages may remain unlinked for up to 90 days for safety purposes, then they are deleted.</p></div>
 <small><a style="color:#ffd97a" href="privacy.html">سياسة الخصوصية / Privacy Policy</a></small>
 </div><script>
 const KEY="sb_publishable_qmU3BRFNDijHsQbkvRLfKQ_T3nY8odL";
-document.getElementById("btn").onclick=async()=>{
- const email=document.getElementById("email").value.trim();
- const code=null;
- const msg=document.getElementById("msg");
- if(!email.includes("@")){msg.textContent="يرجى إدخال بريد إلكتروني صحيح.";return;}
- msg.textContent="جارٍ الإرسال...";
- try{
-  const r=await fetch("https://xzpjiqxalnfwetpynien.supabase.co/rest/v1/deletion_requests",{method:"POST",
-   headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
-   body:JSON.stringify({email:email,friend_code:code})});
-  msg.textContent=r.ok?"تم استلام طلب الحذف. سنتحقق من الحساب ثم نحذف حسابك وبياناتك.":"فشل الإرسال، يرجى المحاولة مرة أخرى.";
- }catch(e){msg.textContent="فشل الإرسال، يرجى المحاولة مرة أخرى.";}
+const BASE="https://xzpjiqxalnfwetpynien.supabase.co";
+const REDIRECT="https://saddam2005sz-alt.github.io/my-green-valley-site/delete-account.html";
+function b64url(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+async function sha256(text){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));}
+document.getElementById("google").onclick=async()=>{
+ const verifier=b64url(crypto.getRandomValues(new Uint8Array(48)).buffer);
+ sessionStorage.setItem("del_verifier",verifier);
+ const challenge=b64url(await sha256(verifier));
+ location.href=BASE+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(REDIRECT)
+  +"&code_challenge="+challenge+"&code_challenge_method=s256&flow_type=pkce";
 };
+(async()=>{
+ const params=new URLSearchParams(location.search);
+ const code=params.get("code");
+ const msg=document.getElementById("msg");
+ if(!code)return;
+ msg.textContent="جارٍ التحقق من حساب جوجل وحذف بياناتك...";
+ try{
+  const verifier=sessionStorage.getItem("del_verifier");
+  const r=await fetch(BASE+"/auth/v1/token?grant_type=pkce",{method:"POST",
+   headers:{"apikey":KEY,"Content-Type":"application/json"},
+   body:JSON.stringify({auth_code:code,code_verifier:verifier})});
+  const data=await r.json();
+  if(!r.ok||!data.access_token){msg.textContent="تعذر التحقق من حساب جوجل، يرجى المحاولة مرة أخرى.";return;}
+  const uid=data.user.id, email=data.user.email||"";
+  const H={"apikey":KEY,"Authorization":"Bearer "+data.access_token,"Content-Type":"application/json"};
+  await fetch(BASE+"/rest/v1/deletion_requests",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({email:email})});
+  await fetch(BASE+"/rest/v1/cloud_saves?user_id=eq."+uid,{method:"DELETE",headers:H});
+  await fetch(BASE+"/rest/v1/friendships?or=(requester_id.eq."+uid+",addressee_id.eq."+uid+")",{method:"DELETE",headers:H});
+  await fetch(BASE+"/rest/v1/chat_blocks?blocker_id=eq."+uid,{method:"DELETE",headers:H});
+  const del=await fetch(BASE+"/rest/v1/profiles?id=eq."+uid,{method:"DELETE",headers:H});
+  history.replaceState(null,"",REDIRECT);
+  msg.textContent=del.ok?"تم التحقق من حساب جوجل وحذف حسابك وبياناتك. سيكتمل حذف الحساب خلال 7 أيام عمل.":"تم التحقق من حساب جوجل، وسيتم حذف حسابك خلال 7 أيام عمل.";
+ }catch(e){msg.textContent="حدث خطأ، يرجى المحاولة مرة أخرى.";}
+})();
 </script></body></html>
